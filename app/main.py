@@ -35,72 +35,357 @@ def admin_required(view_func):
 
 STORE_HTML = """
 <!doctype html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ store_name }}</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 960px; margin: 24px auto; padding: 0 16px; }
-    .top { display: flex; justify-content: space-between; align-items: center; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin: 20px 0; }
-    .card { border: 1px solid #ddd; border-radius: 8px; padding: 12px; }
-    .card img { width: 100%; height: 140px; object-fit: cover; border-radius: 6px; background: #f4f4f4; }
-    .msg { padding: 10px; margin: 10px 0; border-radius: 6px; background: #eef6ee; border: 1px solid #b6deb6; }
-    .err { padding: 10px; margin: 10px 0; border-radius: 6px; background: #fdecec; border: 1px solid #f5b7b7; }
-    input, textarea { width: 100%; padding: 8px; margin: 6px 0 12px; box-sizing: border-box; }
-    button { padding: 10px 16px; cursor: pointer; }
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #16181d;
+      --muted: #5c6370;
+      --accent: #157347;
+      --accent-hover: #115c39;
+      --border: #e3e6ee;
+      --ok-bg: #eaf7ee;
+      --ok-bd: #9fd8b2;
+      --err-bg: #fdecec;
+      --err-bd: #f3b2b2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 18px 14px 48px;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+    .top h1 { margin: 0; font-size: 1.35rem; }
+    .top-link {
+      text-decoration: none;
+      font-weight: 600;
+      color: var(--accent);
+      padding: 8px 12px;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .top-link:hover { background: var(--accent); color: #fff; }
+    .msg {
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-bd);
+    }
+    .err {
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      background: var(--err-bg);
+      border: 1px solid var(--err-bd);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .search-input {
+      flex: 1 1 240px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      font-size: 0.95rem;
+    }
+    .cats { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cat-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .cat-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card img {
+      width: 100%;
+      height: 145px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #eef0f5;
+      margin-bottom: 10px;
+    }
+    .card h3 { margin: 0 0 4px; font-size: 1.02rem; }
+    .meta { color: var(--muted); font-size: 0.84rem; margin: 0 0 8px; }
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+    .price { font-weight: 700; font-size: 1rem; color: var(--accent); }
+    .stock { font-size: 0.82rem; color: var(--muted); }
+    .qty-box { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #f1f3f7;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .qty-input {
+      width: 54px;
+      text-align: center;
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .checkout {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .checkout h2 { margin: 0 0 12px; font-size: 1.15rem; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 5px; }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #f4f7f5;
+      border: 1px solid #d5e6dc;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin: 14px 0;
+    }
+    .submit-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 20px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .submit-btn:hover { background: var(--accent-hover); }
   </style>
 </head>
 <body>
-  <div class="top">
-    <h1>{{ store_name }}</h1>
-    <a href="{{ url_for('admin_panel') }}">Admin Panel</a>
-  </div>
-
-  {% for category, message in get_flashed_messages(with_categories=true) %}
-    <div class="{{ 'err' if category == 'error' else 'msg' }}">{{ message }}</div>
-  {% endfor %}
-
-  {% if whatsapp_url %}
-    <div class="msg">
-      <strong>Order #{{ last_order_id }} confirm ho gaya!</strong><br>
-      <a href="{{ whatsapp_url }}" target="_blank">WhatsApp Par Order Message Bhejein</a>
+  <div class="wrap">
+    <div class="top">
+      <h1>{{ store_name }}</h1>
+      <a class="top-link" href="{{ url_for('admin_panel') }}">Admin Panel</a>
     </div>
-  {% endif %}
 
-  <form method="post" action="{{ url_for('place_order') }}">
-    <h2>Available Products</h2>
-    <div class="grid">
-      {% for p in products %}
-        <div class="card">
-          {% if p.image_url %}
-            <img src="{{ p.image_url }}" alt="{{ p.name }}">
-          {% endif %}
-          <h3>{{ p.name }}</h3>
-          <p>Category: {{ p.category }}</p>
-          <p><strong>Rs. {{ "%.0f"|format(p.price) }}</strong> | Stock: {{ p.stock_qty }}</p>
-          {% if p.stock_qty > 0 %}
-            <label>Quantity:</label>
-            <input type="number" name="qty_{{ p.id }}" min="0" max="{{ p.stock_qty }}" value="0">
-          {% else %}
-            <p><em>Out of stock</em></p>
-          {% endif %}
-        </div>
-      {% else %}
-        <p>Abhi koi product add nahi hua. Admin panel se product add karein.</p>
-      {% endfor %}
-    </div>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="{{ 'err' if category == 'error' else 'msg' }}">{{ message }}</div>
+    {% endfor %}
+
+    {% if whatsapp_url %}
+      <div class="msg">
+        <strong>Order #{{ last_order_id }} confirm ho gaya!</strong><br>
+        <a href="{{ whatsapp_url }}" target="_blank">WhatsApp Par Order Message Bhejein</a>
+      </div>
+    {% endif %}
 
     {% if products %}
-      <h2>Order Details</h2>
-      <label>Aapka Naam</label>
-      <input type="text" name="customer_name" required>
-      <label>Phone Number</label>
-      <input type="text" name="customer_phone" required>
-      <label>Delivery Address</label>
-      <textarea name="delivery_address" rows="2" required></textarea>
-      <button type="submit">Order Place Karein</button>
+      <div class="toolbar">
+        <input id="searchInput" class="search-input" type="search" placeholder="Product search karein (e.g. chawal, sugar)...">
+        <div class="cats" id="categoryBar">
+          <button type="button" class="cat-btn active" data-cat="all">All</button>
+          {% set seen_cats = [] %}
+          {% for p in products %}
+            {% set c = (p.category or 'General') %}
+            {% if c.lower() not in seen_cats %}
+              {% set _ = seen_cats.append(c.lower()) %}
+              <button type="button" class="cat-btn" data-cat="{{ c.lower() }}">{{ c }}</button>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
     {% endif %}
-  </form>
+
+    <form method="post" action="{{ url_for('place_order') }}">
+      <div class="grid" id="productsGrid">
+        {% for p in products %}
+          <div class="card product-card" data-name="{{ p.name|lower }}" data-cat="{{ (p.category or 'General')|lower }}">
+            <div>
+              {% if p.image_url %}
+                <img src="{{ p.image_url }}" alt="{{ p.name }}">
+              {% endif %}
+              <h3>{{ p.name }}</h3>
+              <p class="meta">Category: {{ p.category }}</p>
+            </div>
+            <div>
+              <div class="price-row">
+                <span class="price">Rs. {{ "%.0f"|format(p.price) }}</span>
+                <span class="stock">Stock: {{ p.stock_qty }}</span>
+              </div>
+              {% if p.stock_qty > 0 %}
+                <div class="qty-box">
+                  <button type="button" class="qty-btn" onclick="stepQty('qty_{{ p.id }}', -1)">-</button>
+                  <input
+                    id="qty_{{ p.id }}"
+                    class="qty-input item-qty"
+                    type="number"
+                    name="qty_{{ p.id }}"
+                    data-price="{{ p.price }}"
+                    min="0"
+                    max="{{ p.stock_qty }}"
+                    value="0"
+                    oninput="recalcCart()"
+                  >
+                  <button type="button" class="qty-btn" onclick="stepQty('qty_{{ p.id }}', 1)">+</button>
+                </div>
+              {% else %}
+                <span class="stock"><em>Out of stock</em></span>
+              {% endif %}
+            </div>
+          </div>
+        {% else %}
+          <p>Abhi koi product add nahi hua. Admin panel se product add karein.</p>
+        {% endfor %}
+      </div>
+
+      {% if products %}
+        <div class="checkout">
+          <h2>Order Details</h2>
+          <div class="field">
+            <label for="customer_name">Aapka Naam</label>
+            <input id="customer_name" type="text" name="customer_name" required>
+          </div>
+          <div class="field">
+            <label for="customer_phone">Phone Number</label>
+            <input id="customer_phone" type="text" name="customer_phone" required>
+          </div>
+          <div class="field">
+            <label for="delivery_address">Delivery Address</label>
+            <textarea id="delivery_address" name="delivery_address" rows="2" required></textarea>
+          </div>
+
+          <div class="summary-bar">
+            <div>Selected Items: <strong id="totalItemsCount">0</strong></div>
+            <div>Estimated Total: <strong id="totalAmountText">Rs. 0</strong></div>
+          </div>
+
+          <button class="submit-btn" type="submit">Order Place Karein</button>
+        </div>
+      {% endif %}
+    </form>
+  </div>
+
+  <script>
+    let activeCat = "all";
+
+    function stepQty(id, delta) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const min = parseInt(el.min || "0", 10);
+      const max = parseInt(el.max || "999999", 10);
+      let val = parseInt(el.value || "0", 10);
+      if (isNaN(val)) val = 0;
+      val = Math.max(min, Math.min(max, val + delta));
+      el.value = val;
+      recalcCart();
+    }
+
+    function recalcCart() {
+      let count = 0;
+      let total = 0;
+      document.querySelectorAll(".item-qty").forEach((inp) => {
+        const min = parseInt(inp.min || "0", 10);
+        const max = parseInt(inp.max || "999999", 10);
+        let q = parseInt(inp.value || "0", 10);
+        if (isNaN(q)) q = 0;
+        if (q < min) q = min;
+        if (q > max) q = max;
+        const price = parseFloat(inp.dataset.price || "0");
+        count += q;
+        total += q * price;
+      });
+      const countEl = document.getElementById("totalItemsCount");
+      const totalEl = document.getElementById("totalAmountText");
+      if (countEl) countEl.textContent = count;
+      if (totalEl) totalEl.textContent = "Rs. " + Math.round(total);
+    }
+
+    function applyFilters() {
+      const q = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+      document.querySelectorAll(".product-card").forEach((card) => {
+        const name = card.dataset.name || "";
+        const cat = card.dataset.cat || "";
+        const matchCat = (activeCat === "all" || cat === activeCat);
+        const matchSearch = (!q || name.includes(q) || cat.includes(q));
+        card.style.display = (matchCat && matchSearch) ? "" : "none";
+      });
+    }
+
+    document.getElementById("searchInput")?.addEventListener("input", applyFilters);
+    document.querySelectorAll(".cat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCat = btn.dataset.cat || "all";
+        applyFilters();
+      });
+    });
+
+    recalcCart();
+  </script>
 </body>
 </html>
 """
@@ -126,103 +411,254 @@ LOGIN_HTML = """
 
 ADMIN_HTML = """
 <!doctype html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin Panel - {{ store_name }}</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 1040px; margin: 24px auto; padding: 0 16px; }
-    .top { display: flex; justify-content: space-between; align-items: center; }
-    table { width: 100%; border-collapse: collapse; margin: 16px 0 28px; }
-    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-    .msg { padding: 10px; margin: 10px 0; background: #eef6ee; border: 1px solid #b6deb6; }
-    .err { padding: 10px; margin: 10px 0; background: #fdecec; border: 1px solid #f5b7b7; }
-    input, select { padding: 6px; margin: 4px 0; }
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #16181d;
+      --muted: #5c6370;
+      --accent: #157347;
+      --accent-hover: #115c39;
+      --border: #e3e6ee;
+      --ok-bg: #eaf7ee;
+      --ok-bd: #9fd8b2;
+      --err-bg: #fdecec;
+      --err-bd: #f3b2b2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 18px 14px 48px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+    .top h1 { margin: 0; font-size: 1.3rem; }
+    .nav-links a {
+      text-decoration: none;
+      font-weight: 600;
+      color: var(--accent);
+      margin-left: 10px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .stat-label { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    .stat-val { font-size: 1.3rem; font-weight: 700; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 1.12rem; }
+    .add-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      align-items: center;
+    }
+    input, select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 10px;
+      text-align: left;
+      vertical-align: middle;
+      font-size: 0.9rem;
+    }
+    th { background: #f9fafc; font-weight: 600; }
+    .low-stock { color: #b42318; font-weight: 700; }
+    .msg {
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-bd);
+    }
+    .err {
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      background: var(--err-bg);
+      border: 1px solid var(--err-bd);
+    }
+    .wa-link {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .inline-form { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   </style>
 </head>
 <body>
-  <div class="top">
-    <h1>{{ store_name }} - Admin Panel</h1>
-    <div>
-      <a href="{{ url_for('home') }}">Storefront</a> |
-      <a href="{{ url_for('admin_logout') }}">Logout</a>
+  <div class="wrap">
+    <div class="top">
+      <h1>{{ store_name }} - Admin Panel</h1>
+      <div class="nav-links">
+        <a href="{{ url_for('home') }}">Storefront</a>
+        <a href="{{ url_for('admin_logout') }}">Logout</a>
+      </div>
+    </div>
+
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="{{ 'err' if category == 'error' else 'msg' }}">{{ message }}</div>
+    {% endfor %}
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Total Products</div>
+        <div class="stat-val">{{ stats.total_products }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Low Stock (&le; 3)</div>
+        <div class="stat-val">{{ stats.low_stock_count }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Orders</div>
+        <div class="stat-val">{{ stats.total_orders }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active Revenue</div>
+        <div class="stat-val">Rs. {{ "%.0f"|format(stats.total_revenue) }}</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Naya Product Add Karein</h2>
+      <form class="add-form" method="post" action="{{ url_for('admin_add_product') }}" enctype="multipart/form-data">
+        <input type="text" name="name" placeholder="Product Name" required>
+        <input type="text" name="category" placeholder="Category (e.g. Grocery)">
+        <input type="number" step="0.01" name="price" placeholder="Price" required>
+        <input type="number" name="stock_qty" placeholder="Stock Qty" required>
+        <input type="file" name="image" accept=".png,.jpg,.jpeg,.webp">
+        <button type="submit">Add Product</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>Products &amp; Stock Management</h2>
+      <div class="table-wrap">
+        <table>
+          <tr>
+            <th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Update</th>
+          </tr>
+          {% for p in products %}
+            <tr>
+              <td>{{ p.id }}</td>
+              <td>{{ p.name }}</td>
+              <td>{{ p.category }}</td>
+              <form method="post" action="{{ url_for('admin_update_product', product_id=p.id) }}">
+                <td>
+                  <input type="number" step="0.01" name="price" value="{{ p.price }}" style="width: 95px;">
+                </td>
+                <td>
+                  <input type="number" name="stock_qty" value="{{ p.stock_qty }}" style="width: 85px;">
+                  {% if p.stock_qty <= 3 %}
+                    <span class="low-stock">Low</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <button type="submit">Save</button>
+                </td>
+              </form>
+            </tr>
+          {% endfor %}
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Customer Orders</h2>
+      <div class="table-wrap">
+        <table>
+          <tr>
+            <th>Order ID</th><th>Customer</th><th>Phone</th><th>Address</th><th>Items</th><th>Total</th><th>Status</th>
+          </tr>
+          {% for o in orders %}
+            <tr>
+              <td>
+                <strong>#{{ o.id }}</strong><br>
+                <a class="wa-link" href="{{ o.whatsapp_url }}" target="_blank">WhatsApp</a>
+              </td>
+              <td>{{ o.customer_name }}</td>
+              <td>{{ o.customer_phone }}</td>
+              <td>{{ o.delivery_address }}</td>
+              <td>
+                {% for it in o['items'] %}
+                  {{ it.product_name }} x{{ it.quantity }}<br>
+                {% endfor %}
+              </td>
+              <td>Rs. {{ "%.0f"|format(o.total_amount) }}</td>
+              <td>
+                <form class="inline-form" method="post" action="{{ url_for('admin_order_status', order_id=o.id) }}">
+                  <select name="status">
+                    {% for st in ['pending', 'confirmed', 'delivered', 'cancelled'] %}
+                      <option value="{{ st }}" {{ 'selected' if o.status == st else '' }}>{{ st }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit">Update</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="7">Abhi tak koi order nahi aaya.</td></tr>
+          {% endfor %}
+        </table>
+      </div>
     </div>
   </div>
-
-  {% for category, message in get_flashed_messages(with_categories=true) %}
-    <div class="{{ 'err' if category == 'error' else 'msg' }}">{{ message }}</div>
-  {% endfor %}
-
-  <h2>Naya Product Add Karein</h2>
-  <form method="post" action="{{ url_for('admin_add_product') }}" enctype="multipart/form-data">
-    <input type="text" name="name" placeholder="Product Name" required>
-    <input type="text" name="category" placeholder="Category (e.g. Grocery)">
-    <input type="number" step="0.01" name="price" placeholder="Price" required>
-    <input type="number" name="stock_qty" placeholder="Stock Qty" required>
-    <input type="file" name="image" accept=".png,.jpg,.jpeg,.webp">
-    <button type="submit">Add Product</button>
-  </form>
-
-  <h2>Products & Stock Management</h2>
-  <table>
-    <tr>
-      <th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Update</th>
-    </tr>
-    {% for p in products %}
-      <tr>
-        <td>{{ p.id }}</td>
-        <td>{{ p.name }}</td>
-        <td>{{ p.category }}</td>
-        <td>
-          <form method="post" action="{{ url_for('admin_update_product', product_id=p.id) }}" style="display:inline;">
-            <input type="number" step="0.01" name="price" value="{{ p.price }}" style="width: 90px;">
-        </td>
-        <td>
-            <input type="number" name="stock_qty" value="{{ p.stock_qty }}" style="width: 80px;">
-        </td>
-        <td>
-            <button type="submit">Save</button>
-          </form>
-        </td>
-      </tr>
-    {% endfor %}
-  </table>
-
-  <h2>Customer Orders</h2>
-  <table>
-    <tr>
-      <th>Order ID</th><th>Customer</th><th>Phone</th><th>Address</th><th>Items</th><th>Total</th><th>Status</th>
-    </tr>
-    {% for o in orders %}
-      <tr>
-        <td>#{{ o.id }}</td>
-        <td>{{ o.customer_name }}</td>
-        <td>{{ o.customer_phone }}</td>
-        <td>{{ o.delivery_address }}</td>
-        <td>
-          {% for it in o['items'] %}
-            {{ it.product_name }} x{{ it.quantity }}<br>
-          {% endfor %}
-        </td>
-        <td>Rs. {{ "%.0f"|format(o.total_amount) }}</td>
-        <td>
-          <form method="post" action="{{ url_for('admin_order_status', order_id=o.id) }}">
-            <select name="status">
-              {% for st in ['pending', 'confirmed', 'delivered', 'cancelled'] %}
-                <option value="{{ st }}" {{ 'selected' if o.status == st else '' }}>{{ st }}</option>
-              {% endfor %}
-            </select>
-            <button type="submit">Update</button>
-          </form>
-        </td>
-      </tr>
-    {% else %}
-      <tr><td colspan="7">Abhi tak koi order nahi aaya.</td></tr>
-    {% endfor %}
-  </table>
 </body>
 </html>
 """
-
 
 @app.route("/")
 def home():
@@ -301,11 +737,43 @@ def admin_logout():
 @app.route("/admin")
 @admin_required
 def admin_panel():
+    products = store_service.list_products(active_only=False)
+    raw_orders = store_service.list_orders()
+    orders = []
+    total_revenue = 0.0
+    for o in raw_orders:
+        order_dict = dict(o)
+        status = (order_dict.get("status") or "").lower()
+        amt = float(order_dict.get("total_amount") or 0.0)
+        if status != "cancelled":
+            total_revenue += amt
+        lines = [
+            f"- {it['product_name']} x{it['quantity']}"
+            for it in order_dict.get("items", [])
+        ]
+        summary = (
+            f"Order #{order_dict['id']} - {config.STORE_NAME}\n"
+            f"Customer: {order_dict['customer_name']}\n"
+            f"Phone: {order_dict['customer_phone']}\n"
+            f"Address: {order_dict['delivery_address']}\n"
+            f"Status: {order_dict.get('status', 'pending')}\n\n"
+            f"Items:\n" + "\n".join(lines) + f"\n\nTotal Bill: Rs. {amt:.0f}"
+        )
+        order_dict["whatsapp_url"] = f"https://wa.me/?text={quote(summary)}"
+        orders.append(order_dict)
+
+    stats = {
+        "total_products": len(products),
+        "low_stock_count": sum(1 for p in products if int(p.get("stock_qty", 0)) <= 3),
+        "total_orders": len(orders),
+        "total_revenue": total_revenue,
+    }
     return render_template_string(
         ADMIN_HTML,
         store_name=config.STORE_NAME,
-        products=store_service.list_products(active_only=False),
-        orders=store_service.list_orders(),
+        products=products,
+        orders=orders,
+        stats=stats,
     )
 
 
