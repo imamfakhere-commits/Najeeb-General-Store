@@ -182,6 +182,39 @@ STORE_HTML = """
       border-radius: 6px;
       font-weight: 600;
     }
+        .track-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 18px;
+    }
+    .track-box h2 { margin: 0 0 10px; font-size: 1.15rem; }
+    .track-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .track-input {
+      flex: 1 1 220px;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .order-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      background: #fafbfd;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #e7eefc;
+      color: #1d4ed8;
+    }
+
     .checkout {
       background: var(--card);
       border: 1px solid var(--border);
@@ -326,6 +359,45 @@ STORE_HTML = """
         </div>
       {% endif %}
     </form>
+
+    <div class="track-box" id="trackSection">
+      <h2>Apna Order Status Check Karein</h2>
+      <form method="get" action="{{ url_for('home') }}#trackSection" class="track-row">
+        <input
+          class="track-input"
+          type="text"
+          name="track"
+          value="{{ track_query or '' }}"
+          placeholder="Phone number ya Order ID (e.g. 0300... ya #3) darj karein"
+        >
+        <button class="submit-btn" type="submit">Status Check</button>
+      </form>
+
+      {% if tracked_orders is not none %}
+        {% if tracked_orders %}
+          {% for o in tracked_orders %}
+            <div class="order-card">
+              <div>
+                <strong>Order #{{ o.id }}</strong> &mdash;
+                <span class="badge">{{ o.status }}</span> &mdash;
+                <strong>Rs. {{ "%.0f"|format(o.total_amount) }}</strong>
+              </div>
+              <div class="meta" style="margin-top: 6px;">
+                Customer: {{ o.customer_name }} | Phone: {{ o.customer_phone }}
+              </div>
+              <div class="meta">
+                Items:
+                {% for it in o['items'] %}
+                  {{ it.product_name }} x{{ it.quantity }}{% if not loop.last %}, {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="meta">Is phone number ya Order ID ke liye koi order nahi mila.</p>
+        {% endif %}
+      {% endif %}
+    </div>
   </div>
 
   <script>
@@ -665,12 +737,28 @@ def home():
     products = store_service.list_products(active_only=True)
     whatsapp_url = session.pop("last_whatsapp_url", None)
     last_order_id = session.pop("last_order_id", None)
+
+    track_query = request.args.get("track", "").strip()
+    tracked_orders = None
+    if track_query:
+        cleaned_id = track_query.lstrip("#").strip()
+        all_orders = store_service.list_orders()
+        matches = []
+        for o in all_orders:
+            phone_match = track_query.lower() in str(o.get("customer_phone", "")).lower()
+            id_match = cleaned_id.isdigit() and int(o.get("id", -1)) == int(cleaned_id)
+            if phone_match or id_match:
+                matches.append(o)
+        tracked_orders = matches
+
     return render_template_string(
         STORE_HTML,
         store_name=config.STORE_NAME,
         products=products,
         whatsapp_url=whatsapp_url,
         last_order_id=last_order_id,
+        track_query=track_query,
+        tracked_orders=tracked_orders,
     )
 
 
