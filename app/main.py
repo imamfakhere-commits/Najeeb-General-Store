@@ -661,7 +661,7 @@ ADMIN_HTML = """
       <div class="table-wrap">
         <table>
           <tr>
-            <th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Update</th>
+            <th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Save</th><th>Toggle</th>
           </tr>
           {% for p in products %}
             <tr>
@@ -678,10 +678,16 @@ ADMIN_HTML = """
                     <span class="low-stock">Low</span>
                   {% endif %}
                 </td>
+                <td>{{ 'Active' if p.is_active else 'Hidden' }}</td>
                 <td>
                   <button type="submit">Save</button>
                 </td>
               </form>
+              <td>
+                <form method="post" action="{{ url_for('admin_toggle_product', product_id=p.id) }}">
+                  <button type="submit">{{ 'Hide' if p.is_active else 'Show' }}</button>
+                </form>
+              </td>
             </tr>
           {% endfor %}
         </table>
@@ -897,6 +903,17 @@ def admin_update_product(product_id: int):
     stock_qty = int(request.form.get("stock_qty", "0") or 0)
     store_service.update_product_stock_price(product_id, price, stock_qty)
     flash(f"Product #{product_id} ki price aur stock update ho gayi.", "success")
+    return redirect(url_for("admin_panel"))
+
+
+@app.post("/admin/products/<int:product_id>/toggle")
+@admin_required
+def admin_toggle_product(product_id: int):
+    try:
+        store_service.toggle_product_active(product_id)
+        flash("Product visibility update ho gayi.", "success")
+    except Exception as exc:
+        flash(str(exc), "error")
     return redirect(url_for("admin_panel"))
 
 

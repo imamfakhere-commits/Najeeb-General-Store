@@ -132,3 +132,19 @@ def update_order_status(order_id: int, status: str) -> None:
     with get_connection() as conn:
         conn.execute("UPDATE orders SET status = ? WHERE id = ?", (status, int(order_id)))
         conn.commit()
+
+
+def toggle_product_active(product_id: int) -> None:
+    with get_connection() as conn:
+        row = conn.execute(
+            "SELECT is_active FROM products WHERE id = ?",
+            (int(product_id),),
+        ).fetchone()
+        if not row:
+            raise ValueError("Product nahi mila.")
+        new_val = 0 if int(row["is_active"]) == 1 else 1
+        conn.execute(
+            "UPDATE products SET is_active = ? WHERE id = ?",
+            (new_val, int(product_id)),
+        )
+        conn.commit()
